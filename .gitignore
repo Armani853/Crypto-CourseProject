@@ -1,0 +1,17 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+*.suo
+*.pfx
+*.pem
+*.key
+*.db*
+.env
+Crypto.Server/data/
+*.log
+TestResults/
+*.tmp
+~$*
+!*.csproj
