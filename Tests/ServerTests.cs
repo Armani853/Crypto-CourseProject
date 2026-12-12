@@ -72,6 +72,9 @@ public class ServerTests
                 Assert.Empty((await client.GetFromJsonAsync<JsonElement[]>("api/files"))!);
                 Assert.Equal(NotFound, (await client.GetAsync("api/files/1")).StatusCode);
                 Assert.Equal(NotFound, (await client.DeleteAsync("api/files/1")).StatusCode);
+                Assert.Equal(NoContent, (await client.PostAsync("api/logout", null)).StatusCode);
+                Assert.Equal(Unauthorized, (await client.GetAsync("api/files")).StatusCode);
+                await Login(client, bob);
                 await app.StopAsync();
             }
             await using (var app = Api.Build(root.FullName, 0, clock))

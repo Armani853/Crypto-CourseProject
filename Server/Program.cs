@@ -25,7 +25,7 @@ public static class Api
         {
             try
             {
-                if (context.Request.Path.StartsWithSegments("/api/files"))
+                if (context.Request.Path.StartsWithSegments("/api/files") || context.Request.Path == "/api/logout")
                 {
                     string auth = context.Request.Headers.Authorization.ToString();
                     if (!auth.StartsWith("Bearer ") || !sessions.TryGetValue(auth[7..], out var session)
@@ -35,6 +35,7 @@ public static class Api
                         return;
                     }
                     context.Items["user"] = session.User;
+                    context.Items["token"] = auth[7..];
                 }
                 await next();
             }
@@ -66,6 +67,11 @@ public static class Api
             return Results.Ok(new { token });
         });
 
+        app.MapPost("/api/logout", (HttpContext ctx) =>
+        {
+            sessions.TryRemove((string)ctx.Items["token"]!, out _);
+            return Results.NoContent();
+        });
         app.MapGet("/api/files", (HttpContext ctx) => Results.Ok(storage.ListFiles(User(ctx))));
         app.MapPost("/api/files", async (HttpContext ctx, CancellationToken ct) =>
         {
