@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 
-namespace Crypto.Core;
+namespace Core;
 
 public sealed class RC5 : ISymmetricCipher
 {

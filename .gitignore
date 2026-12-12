@@ -9,7 +9,7 @@ obj/
 *.key
 *.db*
 .env
-Crypto.Server/data/
+Server/data/
 *.log
 TestResults/
 *.tmp

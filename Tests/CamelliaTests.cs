@@ -1,4 +1,4 @@
-using Crypto.Core;
+using Core;
 
 public class CamelliaTests
 {

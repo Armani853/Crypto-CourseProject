@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.Numerics;
 
-namespace Crypto.Core;
+namespace Core;
 
 public sealed class Camellia : ISymmetricCipher
 {

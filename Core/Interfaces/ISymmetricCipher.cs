@@ -1,4 +1,4 @@
-namespace Crypto.Core;
+namespace Core;
 
 public interface ISymmetricCipher
 {

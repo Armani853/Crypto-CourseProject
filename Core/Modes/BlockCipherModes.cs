@@ -1,4 +1,4 @@
-namespace Crypto.Core;
+namespace Core;
 
 public enum Mode : byte { ECB = 1, CBC = 2 }
 

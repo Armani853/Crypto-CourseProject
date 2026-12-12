@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 
-namespace Crypto.Core;
+namespace Core;
 
 public enum Algorithm : byte { Camellia = 1, RC5 = 2 }
 

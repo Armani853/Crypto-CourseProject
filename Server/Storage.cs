@@ -1,7 +1,7 @@
 using Microsoft.Data.Sqlite;
 using System.Security.Cryptography;
 
-namespace Crypto.Server;
+namespace Server;
 
 public record Credentials(string? Login, string? Password)
 {

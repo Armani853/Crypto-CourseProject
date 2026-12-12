@@ -6,6 +6,6 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../Crypto.Core/Crypto.Core.csproj" />
+    <ProjectReference Include="../Core/Core.csproj" />
   </ItemGroup>
 </Project>
