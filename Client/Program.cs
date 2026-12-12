@@ -32,7 +32,7 @@ while (true)
             case (true, "2"): await Upload(); break;
             case (true, "3"): await Download(); break;
             case (true, "4"): await Delete(); break;
-            case (true, "5"): http.DefaultRequestHeaders.Authorization = null; break;
+            case (true, "5"): await Logout(); break;
             default: Console.WriteLine("Нет такого пункта."); break;
         }
     }
@@ -107,6 +107,14 @@ async Task Account(bool register)
     }
 }
 
+async Task Logout()
+{
+    using var response = await http.PostAsync("logout", null);
+    Check(response);
+    http.DefaultRequestHeaders.Authorization = null;
+    Console.WriteLine("Вы вышли из аккаунта.");
+}
+
 async Task<bool> ListFiles()
 {
     using var response = await http.GetAsync("files");
@@ -141,7 +149,7 @@ async Task Upload()
         _ => throw new FormatException("Неизвестный алгоритм.")
     };
     Console.WriteLine("ECB — учебный режим. Видны повторы блоков. Не рекомендуется для конфиденциальных файлов.");
-    Mode mode = Ask("1. ECB  2. CBC") switch
+    Mode mode = Ask("1. ECB  2. CBC (рекомендуется)") switch
     {
         "1" => Mode.ECB, "2" => Mode.CBC,
         _ => throw new FormatException("Неизвестный режим.")
@@ -174,8 +182,19 @@ async Task Download()
     byte[] data = FileEncryptor.Decrypt(file, ReadKey(false));
     string path = Ask("Путь сохранения с новым именем файла").Trim('"');
     if (File.Exists(path)) throw new IOException("Файл уже существует. Выберите другое имя.");
-    await using (var output = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, true))
-        await output.WriteAsync(data);
+    path = Path.GetFullPath(path);
+    string temp = Path.Combine(Path.GetDirectoryName(path)!, Guid.NewGuid().ToString("N") + ".tmp");
+    var output = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, true);
+    try
+    {
+        await using (output)
+            await output.WriteAsync(data);
+        File.Move(temp, path);
+    }
+    finally
+    {
+        File.Delete(temp);
+    }
     Console.WriteLine("Файл сохранён.");
 }
 
