@@ -52,6 +52,19 @@ public class FileTests
     }
 
     [Fact]
+    public void ContainerSizes()
+    {
+        foreach (Algorithm algorithm in Enum.GetValues<Algorithm>())
+        foreach (Mode mode in Enum.GetValues<Mode>())
+        {
+            byte[] file = FileEncryptor.Encrypt([], key, algorithm, mode);
+            Assert.Equal((algorithm, mode), FileEncryptor.ReadHeader(file));
+            Assert.Throws<InvalidDataException>(() => FileEncryptor.ReadHeader(file[..^1]));
+            Assert.Throws<InvalidDataException>(() => FileEncryptor.ReadHeader([..file, 0]));
+        }
+    }
+
+    [Fact]
     public void PaddingAndInput()
     {
         Assert.Equal(new byte[] { 1, 0, 2, 2 }, BlockCipherModes.Pad([1, 0], 4));

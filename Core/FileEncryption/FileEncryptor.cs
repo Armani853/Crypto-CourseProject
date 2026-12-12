@@ -58,6 +58,10 @@ public static class FileEncryptor
         Mode mode = (Mode)file[6];
         if (!Enum.IsDefined(algorithm) || !Enum.IsDefined(mode))
             throw new InvalidDataException("Неизвестный алгоритм или режим.");
+        int size = algorithm == Algorithm.Camellia ? 16 : 8;
+        int encryptedSize = file.Length - HeaderSize - TagSize - (mode == Mode.CBC ? size : 0);
+        if (encryptedSize < size || encryptedSize % size != 0)
+            throw new InvalidDataException("Некорректный размер IV или шифртекста.");
         return (algorithm, mode);
     }
 
