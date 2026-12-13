@@ -49,17 +49,20 @@ public static class FileEncryptor
         return file;
     }
 
-    public static (Algorithm Algorithm, Mode Mode) ReadHeader(byte[] file)
+    public static (Algorithm Algorithm, Mode Mode) ReadHeader(byte[] file) =>
+        ReadHeader(file, file.Length);
+
+    public static (Algorithm Algorithm, Mode Mode) ReadHeader(ReadOnlySpan<byte> header, long fileLength)
     {
-        if (file.Length < HeaderSize + TagSize + 8 || file.Length > MaxSize + 71 ||
-            !file.AsSpan(0, 4).SequenceEqual("MAIC"u8) || file[4] != 1)
+        if (header.Length < HeaderSize || fileLength < HeaderSize + TagSize + 8 ||
+            fileLength > MaxSize + 71 || !header[..4].SequenceEqual("MAIC"u8) || header[4] != 1)
             throw new InvalidDataException("Повреждённый или неизвестный формат файла.");
-        Algorithm algorithm = (Algorithm)file[5];
-        Mode mode = (Mode)file[6];
+        Algorithm algorithm = (Algorithm)header[5];
+        Mode mode = (Mode)header[6];
         if (!Enum.IsDefined(algorithm) || !Enum.IsDefined(mode))
             throw new InvalidDataException("Неизвестный алгоритм или режим.");
         int size = algorithm == Algorithm.Camellia ? 16 : 8;
-        int encryptedSize = file.Length - HeaderSize - TagSize - (mode == Mode.CBC ? size : 0);
+        long encryptedSize = fileLength - HeaderSize - TagSize - (mode == Mode.CBC ? size : 0);
         if (encryptedSize < size || encryptedSize % size != 0)
             throw new InvalidDataException("Некорректный размер IV или шифртекста.");
         return (algorithm, mode);
