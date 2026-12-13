@@ -1,3 +1,4 @@
+using Core;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -38,7 +39,9 @@ public class ServerTests
         string password = Convert.ToHexString(RandomNumberGenerator.GetBytes(12));
         var alice = new { login = "alice", password };
         var bob = new { login = "bob", password };
-        byte[] file = RandomNumberGenerator.GetBytes(103);
+        byte[] plain = RandomNumberGenerator.GetBytes(103);
+        byte[] key = RandomNumberGenerator.GetBytes(16);
+        byte[] file = FileEncryptor.Encrypt(plain, key, Algorithm.Camellia, Mode.CBC);
         string token;
         try
         {
@@ -61,6 +64,8 @@ public class ServerTests
                 Assert.Equal(BadRequest, (await Post(client, "../x", file)).StatusCode);
                 Assert.Equal(BadRequest, (await Post(client, @"..\x", file)).StatusCode);
                 Assert.Equal((System.Net.HttpStatusCode)413, (await Post(client, "large", new byte[Api.Limit + 1])).StatusCode);
+                Assert.Equal(BadRequest, (await Post(client, "random", plain)).StatusCode);
+                Assert.Equal(BadRequest, (await Post(client, "truncated", file[..^1])).StatusCode);
                 Assert.Equal(Created, (await Post(client, "пример.bin", file)).StatusCode);
                 var list = await client.GetFromJsonAsync<JsonElement[]>("api/files");
                 var item = Assert.Single(list!);

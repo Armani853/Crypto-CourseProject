@@ -1,4 +1,5 @@
 using Server;
+using Core;
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
 
@@ -84,6 +85,13 @@ public static class Api
                 file.FileName.IndexOfAny("/\\:*?\"<>|".ToCharArray()) >= 0)
                 return Results.BadRequest();
             if (file.Length > Limit) return Results.StatusCode(413);
+            using (var stream = file.OpenReadStream())
+            {
+                byte[] header = new byte[7];
+                if (await stream.ReadAtLeastAsync(header, header.Length, false, ct) != header.Length)
+                    return Results.BadRequest();
+                FileEncryptor.ReadHeader(header, file.Length);
+            }
             long id = await storage.Save(User(ctx), file, ct);
             return Results.Created($"/api/files/{id}", new { id });
         });
