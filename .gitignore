@@ -10,6 +10,7 @@ obj/
 *.db*
 .env
 Server/data/
+/data/
 *.log
 TestResults/
 *.tmp
